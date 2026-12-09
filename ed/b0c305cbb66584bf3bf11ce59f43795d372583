@@ -1,0 +1,28 @@
+drafts/C5.html
+  h_df2ebcf7615d4f 107,142
+posts/T10.html
+  h_df2ebcf7615d4f 153,253,345,406,489
+posts/T11.html
+  h_df2ebcf7615d4f 117,311,477
+posts/T6.html
+  h_df2ebcf7615d4f 140,244
+posts/T8.html
+  h_df2ebcf7615d4f 167
+posts/T9.html
+  h_df2ebcf7615d4f 106,155,195
+posts/U01.html
+  h_df2ebcf7615d4f 292,381
+posts/U02.html
+  h_df2ebcf7615d4f 296,501,655,769,857,910,957,981,1062
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "edb0c305cbb66584bf3bf11ce59f43795d372583",
+  "prompts": {},
+  "humans": {
+    "h_df2ebcf7615d4f": {
+      "author": "njcx <njcx86@gmail.com>"
+    }
+  }
+}
