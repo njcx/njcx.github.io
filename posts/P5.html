@@ -142,10 +142,10 @@ https://www.freebuf.com/articles/network/244094.html</p>
 <p><img alt="DGA" class="img-fluid" src="../images/DGA.png"/></p>
 <p>DGA算法生成逻辑</p>
 <p>Banjori  DGA 域名生成算法</p>
-<div class="highlight"><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">map_to_lowercase_letter</span><span class="p">(</span><span class="n">s</span><span class="p">):</span>
+<div class="highlight"><pre><span></span><code><span class="k">def</span> <span class="nf">map_to_lowercase_letter</span><span class="p">(</span><span class="n">s</span><span class="p">):</span>
     <span class="k">return</span> <span class="nb">ord</span><span class="p">(</span><span class="s1">'a'</span><span class="p">)</span> <span class="o">+</span> <span class="p">((</span><span class="n">s</span> <span class="o">-</span> <span class="nb">ord</span><span class="p">(</span><span class="s1">'a'</span><span class="p">))</span> <span class="o">%</span> <span class="mi">26</span><span class="p">)</span>
 
-<span class="k">def</span><span class="w"> </span><span class="nf">next_domain</span><span class="p">(</span><span class="n">domain</span><span class="p">):</span>
+<span class="k">def</span> <span class="nf">next_domain</span><span class="p">(</span><span class="n">domain</span><span class="p">):</span>
     <span class="n">dl</span> <span class="o">=</span> <span class="p">[</span><span class="nb">ord</span><span class="p">(</span><span class="n">x</span><span class="p">)</span> <span class="k">for</span> <span class="n">x</span> <span class="ow">in</span> <span class="nb">list</span><span class="p">(</span><span class="n">domain</span><span class="p">)]</span>
     <span class="n">dl</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">=</span> <span class="n">map_to_lowercase_letter</span><span class="p">(</span><span class="n">dl</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">+</span> <span class="n">dl</span><span class="p">[</span><span class="mi">3</span><span class="p">])</span>
     <span class="n">dl</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span> <span class="o">=</span> <span class="n">map_to_lowercase_letter</span><span class="p">(</span><span class="n">dl</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">+</span> <span class="mi">2</span><span class="o">*</span><span class="n">dl</span><span class="p">[</span><span class="mi">1</span><span class="p">])</span>

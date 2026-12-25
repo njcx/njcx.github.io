@@ -127,20 +127,20 @@ docker<span class="w"> </span>run<span class="w"> </span>--name<span class="w"> 
 2，然后使用Nmap扫描上面存活的主机，导出xml
 3，格式化xml，写入es，然后kibana做可视化</p>
 <p>上代码</p>
-<div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">elasticsearch</span><span class="w"> </span><span class="kn">import</span> <span class="n">Elasticsearch</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">settings</span><span class="w"> </span><span class="kn">import</span> <span class="n">es_ip</span><span class="p">,</span> <span class="n">es_port</span><span class="p">,</span> <span class="n">ip_list</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">utils</span><span class="w"> </span><span class="kn">import</span> <span class="n">Logger</span>
-<span class="kn">import</span><span class="w"> </span><span class="nn">xmltodict</span>
-<span class="kn">import</span><span class="w"> </span><span class="nn">os</span>
-<span class="kn">import</span><span class="w"> </span><span class="nn">threading</span>
-<span class="kn">import</span><span class="w"> </span><span class="nn">time</span>
-<span class="kn">import</span><span class="w"> </span><span class="nn">json</span>
+<div class="highlight"><pre><span></span><code><span class="kn">from</span> <span class="nn">elasticsearch</span> <span class="kn">import</span> <span class="n">Elasticsearch</span>
+<span class="kn">from</span> <span class="nn">settings</span> <span class="kn">import</span> <span class="n">es_ip</span><span class="p">,</span> <span class="n">es_port</span><span class="p">,</span> <span class="n">ip_list</span>
+<span class="kn">from</span> <span class="nn">utils</span> <span class="kn">import</span> <span class="n">Logger</span>
+<span class="kn">import</span> <span class="nn">xmltodict</span>
+<span class="kn">import</span> <span class="nn">os</span>
+<span class="kn">import</span> <span class="nn">threading</span>
+<span class="kn">import</span> <span class="nn">time</span>
+<span class="kn">import</span> <span class="nn">json</span>
 
 <span class="n">logger</span> <span class="o">=</span> <span class="n">Logger</span><span class="o">.</span><span class="n">get_logger</span><span class="p">(</span><span class="vm">__name__</span><span class="p">,</span> <span class="n">path</span><span class="o">=</span><span class="n">os</span><span class="o">.</span><span class="n">getcwd</span><span class="p">())</span>
 <span class="n">es</span> <span class="o">=</span> <span class="n">Elasticsearch</span><span class="p">([{</span><span class="s1">'host'</span><span class="p">:</span> <span class="n">es_ip</span><span class="p">,</span> <span class="s1">'port'</span><span class="p">:</span> <span class="n">es_port</span><span class="p">}])</span>
 
 
-<span class="k">def</span><span class="w"> </span><span class="nf">xml_to_json</span><span class="p">(</span><span class="n">path</span><span class="p">):</span>
+<span class="k">def</span> <span class="nf">xml_to_json</span><span class="p">(</span><span class="n">path</span><span class="p">):</span>
     <span class="k">try</span><span class="p">:</span>
         <span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="n">path</span><span class="p">,</span> <span class="s1">'r'</span><span class="p">)</span> <span class="k">as</span> <span class="n">load_f</span><span class="p">:</span>
             <span class="n">temp_</span> <span class="o">=</span> <span class="n">xmltodict</span><span class="o">.</span><span class="n">parse</span><span class="p">(</span><span class="n">load_f</span><span class="p">)</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"nmaprun"</span><span class="p">)</span>
@@ -153,7 +153,7 @@ docker<span class="w"> </span>run<span class="w"> </span>--name<span class="w"> 
         <span class="k">return</span> <span class="p">{}</span>
 
 
-<span class="k">def</span><span class="w"> </span><span class="nf">json_to_es</span><span class="p">(</span><span class="n">index</span><span class="p">,</span> <span class="n">json_</span><span class="p">):</span>
+<span class="k">def</span> <span class="nf">json_to_es</span><span class="p">(</span><span class="n">index</span><span class="p">,</span> <span class="n">json_</span><span class="p">):</span>
     <span class="k">try</span><span class="p">:</span>
         <span class="n">es</span><span class="o">.</span><span class="n">index</span><span class="p">(</span><span class="n">index</span><span class="o">=</span><span class="n">index</span><span class="p">,</span> <span class="n">doc_type</span><span class="o">=</span><span class="s2">"vuln"</span><span class="p">,</span> <span class="n">body</span><span class="o">=</span><span class="n">json_</span><span class="p">)</span>
     <span class="k">except</span> <span class="ne">Exception</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
@@ -167,7 +167,7 @@ docker<span class="w"> </span>run<span class="w"> </span>--name<span class="w"> 
                 <span class="k">pass</span>
 
 
-<span class="k">def</span><span class="w"> </span><span class="nf">masscan_scan</span><span class="p">(</span><span class="n">ip</span><span class="p">):</span>
+<span class="k">def</span> <span class="nf">masscan_scan</span><span class="p">(</span><span class="n">ip</span><span class="p">):</span>
     <span class="k">try</span><span class="p">:</span>
         <span class="k">if</span> <span class="n">ip</span><span class="p">:</span>
             <span class="k">if</span> <span class="ow">not</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">exists</span><span class="p">(</span><span class="s1">'tmp'</span><span class="p">):</span>
@@ -177,7 +177,7 @@ docker<span class="w"> </span>run<span class="w"> </span>--name<span class="w"> 
         <span class="n">logger</span><span class="o">.</span><span class="n">error</span><span class="p">(</span><span class="nb">str</span><span class="p">(</span><span class="n">e</span><span class="p">))</span>
 
 
-<span class="k">def</span><span class="w"> </span><span class="nf">nmap_scan</span><span class="p">(</span><span class="n">ip</span><span class="p">):</span>
+<span class="k">def</span> <span class="nf">nmap_scan</span><span class="p">(</span><span class="n">ip</span><span class="p">):</span>
     <span class="k">try</span><span class="p">:</span>
         <span class="k">if</span> <span class="n">ip</span><span class="p">:</span>
             <span class="k">if</span> <span class="ow">not</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">exists</span><span class="p">(</span><span class="s1">'report'</span><span class="p">):</span>
@@ -187,7 +187,7 @@ docker<span class="w"> </span>run<span class="w"> </span>--name<span class="w"> 
         <span class="n">logger</span><span class="o">.</span><span class="n">error</span><span class="p">(</span><span class="nb">str</span><span class="p">(</span><span class="n">e</span><span class="p">))</span>
 
 
-<span class="k">def</span><span class="w"> </span><span class="nf">masscan_scan_worker</span><span class="p">():</span>
+<span class="k">def</span> <span class="nf">masscan_scan_worker</span><span class="p">():</span>
 
     <span class="n">t_obj</span> <span class="o">=</span> <span class="p">[]</span>
     <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">ip_list</span><span class="p">)):</span>
@@ -203,7 +203,7 @@ docker<span class="w"> </span>run<span class="w"> </span>--name<span class="w"> 
     <span class="n">os</span><span class="o">.</span><span class="n">system</span><span class="p">(</span><span class="s2">"""rm -f tmp/*.txt"""</span><span class="p">)</span>
 
 
-<span class="k">def</span><span class="w"> </span><span class="nf">read_txt</span><span class="p">(</span><span class="n">path</span><span class="p">):</span>
+<span class="k">def</span> <span class="nf">read_txt</span><span class="p">(</span><span class="n">path</span><span class="p">):</span>
     <span class="n">lines</span> <span class="o">=</span> <span class="p">[]</span>
     <span class="k">try</span><span class="p">:</span>
         <span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="n">path</span><span class="p">,</span> <span class="s1">'r'</span><span class="p">)</span> <span class="k">as</span> <span class="n">file_to_read</span><span class="p">:</span>
@@ -218,7 +218,7 @@ docker<span class="w"> </span>run<span class="w"> </span>--name<span class="w"> 
     <span class="k">return</span> <span class="n">lines</span>
 
 
-<span class="k">def</span><span class="w"> </span><span class="nf">nmap_scan_worker</span><span class="p">():</span>
+<span class="k">def</span> <span class="nf">nmap_scan_worker</span><span class="p">():</span>
     <span class="n">lst</span> <span class="o">=</span> <span class="n">read_txt</span><span class="p">(</span><span class="s1">'alive_host/host.txt'</span><span class="p">)</span>
     <span class="n">tmp_</span> <span class="o">=</span> <span class="p">[</span><span class="n">lst</span><span class="p">[</span><span class="n">i</span><span class="p">:</span><span class="n">i</span><span class="o">+</span><span class="mi">5</span><span class="p">]</span> <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">lst</span><span class="p">),</span> <span class="mi">5</span><span class="p">)]</span>
     <span class="nb">print</span> <span class="n">tmp_</span>
@@ -233,7 +233,7 @@ docker<span class="w"> </span>run<span class="w"> </span>--name<span class="w"> 
                 <span class="n">t</span><span class="o">.</span><span class="n">join</span><span class="p">()</span>
 
 
-<span class="k">def</span><span class="w"> </span><span class="nf">nmap_to_es</span><span class="p">(</span><span class="n">index</span><span class="p">):</span>
+<span class="k">def</span> <span class="nf">nmap_to_es</span><span class="p">(</span><span class="n">index</span><span class="p">):</span>
         <span class="k">if</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">exists</span><span class="p">(</span><span class="s1">'report'</span><span class="p">):</span>
             <span class="n">files</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">listdir</span><span class="p">(</span><span class="s1">'report'</span><span class="p">)</span>
         <span class="k">for</span> <span class="n">file</span> <span class="ow">in</span> <span class="n">files</span><span class="p">:</span>

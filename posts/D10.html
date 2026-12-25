@@ -137,9 +137,9 @@ trusted-host<span class="o">=</span>pypi.douban.com
 <div class="highlight"><pre><span></span><code>&gt;<span class="w"> </span>pypy<span class="w"> </span>manage.py<span class="w"> </span>runserver<span class="w"> </span><span class="m">0</span>.0.0.0:8080
 </code></pre></div>
 <p>下面我们把django和uwsgi桥接在一起,写一个桥接django_uwsgi.py 文件，放在blog目录里面</p>
-<div class="highlight"><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">os</span>
-<span class="kn">import</span><span class="w"> </span><span class="nn">sys</span>
-<span class="kn">import</span><span class="w"> </span><span class="nn">django</span>
+<div class="highlight"><pre><span></span><code><span class="kn">import</span> <span class="nn">os</span>
+<span class="kn">import</span> <span class="nn">sys</span>
+<span class="kn">import</span> <span class="nn">django</span>
 <span class="n">reload</span><span class="p">(</span><span class="n">sys</span><span class="p">)</span>
 <span class="n">sys</span><span class="o">.</span><span class="n">setdefaultencoding</span><span class="p">(</span><span class="s1">'utf8'</span><span class="p">)</span>
 
@@ -148,7 +148,7 @@ trusted-host<span class="o">=</span>pypi.douban.com
 <span class="c1">#from django.core.wsgi import get_wsgi_application</span>
 <span class="c1">#application = get_wsgi_application()</span>
 <span class="n">django</span><span class="o">.</span><span class="n">setup</span><span class="p">()</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">django.core.handlers.wsgi</span><span class="w"> </span><span class="kn">import</span> <span class="n">WSGIHandler</span>
+<span class="kn">from</span> <span class="nn">django.core.handlers.wsgi</span> <span class="kn">import</span> <span class="n">WSGIHandler</span>
 <span class="n">application</span> <span class="o">=</span> <span class="n">WSGIHandler</span><span class="p">()</span>
 </code></pre></div>
 <p>下面我们再写一个uwsgi的配置文件（还没有优化),就叫django.xml，也放到blog文件夹里面</p>

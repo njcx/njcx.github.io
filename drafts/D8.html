@@ -111,7 +111,7 @@ var _hmt = _hmt || [];
 <span class="sd">@author: njcx</span>
 <span class="sd">"""</span>
 
-<span class="k">def</span><span class="w"> </span><span class="nf">is_ip</span><span class="p">(</span><span class="n">addr</span><span class="p">):</span> 
+<span class="k">def</span> <span class="nf">is_ip</span><span class="p">(</span><span class="n">addr</span><span class="p">):</span> 
         <span class="n">ipaddr</span><span class="o">=</span><span class="n">addr</span><span class="o">.</span><span class="n">split</span><span class="p">(</span><span class="s1">'.'</span><span class="p">)</span> 
         <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">ipaddr</span><span class="p">)</span><span class="o">!=</span> <span class="mi">4</span><span class="p">:</span> 
             <span class="k">return</span> <span class="kc">False</span>
@@ -132,16 +132,16 @@ var _hmt = _hmt || [];
 <span class="sd">@author: njcx</span>
 <span class="sd">"""</span>
 
-<span class="kn">import</span><span class="w"> </span><span class="nn">socket</span>
+<span class="kn">import</span> <span class="nn">socket</span>
 
-<span class="k">def</span><span class="w"> </span><span class="nf">is_ipv4_address</span><span class="p">(</span><span class="n">address</span><span class="p">):</span>
+<span class="k">def</span> <span class="nf">is_ipv4_address</span><span class="p">(</span><span class="n">address</span><span class="p">):</span>
     <span class="k">try</span><span class="p">:</span>
         <span class="n">addr</span><span class="o">=</span> <span class="n">socket</span><span class="o">.</span><span class="n">inet_pton</span><span class="p">(</span><span class="n">socket</span><span class="o">.</span><span class="n">AF_INET</span><span class="p">,</span> <span class="n">address</span><span class="p">)</span>
     <span class="k">except</span> <span class="n">socket</span><span class="o">.</span><span class="n">error</span><span class="p">:</span>
         <span class="k">return</span> <span class="kc">False</span>
     <span class="k">return</span> <span class="kc">True</span>
 
-<span class="k">def</span><span class="w"> </span><span class="nf">is_ipv6_address</span><span class="p">(</span><span class="n">address</span><span class="p">):</span>
+<span class="k">def</span> <span class="nf">is_ipv6_address</span><span class="p">(</span><span class="n">address</span><span class="p">):</span>
     <span class="k">try</span><span class="p">:</span>
         <span class="n">addr</span><span class="o">=</span> <span class="n">socket</span><span class="o">.</span><span class="n">inet_pton</span><span class="p">(</span><span class="n">socket</span><span class="o">.</span><span class="n">AF_INET6</span><span class="p">,</span> <span class="n">address</span><span class="p">)</span>
     <span class="k">except</span> <span class="n">socket</span><span class="o">.</span><span class="n">error</span><span class="p">:</span>
@@ -158,8 +158,8 @@ var _hmt = _hmt || [];
 <span class="sd">@author: njcx</span>
 <span class="sd">"""</span>
 
-<span class="kn">import</span><span class="w"> </span><span class="nn">re</span>
-<span class="k">def</span><span class="w"> </span><span class="nf">is_ip</span><span class="p">(</span><span class="n">addr</span><span class="p">):</span>  
+<span class="kn">import</span> <span class="nn">re</span>
+<span class="k">def</span> <span class="nf">is_ip</span><span class="p">(</span><span class="n">addr</span><span class="p">):</span>  
     <span class="n">x</span> <span class="o">=</span> <span class="n">re</span><span class="o">.</span><span class="n">compile</span><span class="p">(</span><span class="s1">'^((25[0-5]|2[0-4]\d|[01]?\d\d?)\.)</span><span class="si">{3}</span><span class="s1">(25[0-5]|2[0-4]\d|[01]?\d\d?)$'</span><span class="p">)</span>  
     <span class="k">if</span> <span class="n">x</span><span class="o">.</span><span class="n">match</span><span class="p">(</span><span class="n">addr</span><span class="p">):</span>  
         <span class="k">return</span> <span class="kc">True</span>  

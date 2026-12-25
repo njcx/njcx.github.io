@@ -116,11 +116,11 @@ var _hmt = _hmt || [];
 <li>普通字段属于对象</li>
 <li>静态字段属于类，对象只是拷贝静态字段，修改不影响静态字段原来的值，和Java不同</li>
 </ul>
-<div class="highlight"><pre><span></span><code><span class="k">class</span><span class="w"> </span><span class="nc">fathclass</span><span class="p">:</span>
+<div class="highlight"><pre><span></span><code><span class="k">class</span> <span class="nc">fathclass</span><span class="p">:</span>
     <span class="n">name</span> <span class="o">=</span> <span class="s1">'njcx'</span>
-    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span><span class="n">age</span><span class="p">):</span>
+    <span class="k">def</span> <span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span><span class="n">age</span><span class="p">):</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">age</span><span class="o">=</span><span class="n">age</span>
-    <span class="k">def</span><span class="w"> </span><span class="nf">getName</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+    <span class="k">def</span> <span class="nf">getName</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
         <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">age</span>
 
 <span class="nb">print</span> <span class="n">fathclass</span><span class="o">.</span><span class="n">name</span>
@@ -150,13 +150,13 @@ var _hmt = _hmt || [];
 <div class="highlight"><pre><span></span><code><span class="c1"># coding:utf-8</span>
 
 
-<span class="k">class</span><span class="w"> </span><span class="nc">Book</span><span class="p">(</span><span class="nb">object</span><span class="p">):</span>
+<span class="k">class</span> <span class="nc">Book</span><span class="p">(</span><span class="nb">object</span><span class="p">):</span>
 
-    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">title</span><span class="p">):</span>
+    <span class="k">def</span> <span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">title</span><span class="p">):</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">title</span> <span class="o">=</span> <span class="n">title</span>
 
     <span class="nd">@classmethod</span>
-    <span class="k">def</span><span class="w"> </span><span class="nf">create</span><span class="p">(</span><span class="bp">cls</span><span class="p">,</span> <span class="n">title</span><span class="p">):</span>
+    <span class="k">def</span> <span class="nf">create</span><span class="p">(</span><span class="bp">cls</span><span class="p">,</span> <span class="n">title</span><span class="p">):</span>
         <span class="n">book</span> <span class="o">=</span> <span class="bp">cls</span><span class="p">(</span><span class="n">title</span><span class="o">=</span><span class="n">title</span><span class="p">)</span>
         <span class="k">return</span> <span class="n">book</span>
 
@@ -172,20 +172,20 @@ var _hmt = _hmt || [];
 <div class="highlight"><pre><span></span><code><span class="c1"># coding:utf-8</span>
 
 
-<span class="k">class</span><span class="w"> </span><span class="nc">Foo</span><span class="p">(</span><span class="nb">object</span><span class="p">):</span>
+<span class="k">class</span> <span class="nc">Foo</span><span class="p">(</span><span class="nb">object</span><span class="p">):</span>
     <span class="n">X</span> <span class="o">=</span> <span class="mi">1</span>
     <span class="n">Y</span> <span class="o">=</span> <span class="mi">2</span>
 
     <span class="nd">@staticmethod</span>
-    <span class="k">def</span><span class="w"> </span><span class="nf">averag</span><span class="p">(</span><span class="o">*</span><span class="n">mixes</span><span class="p">):</span>
+    <span class="k">def</span> <span class="nf">averag</span><span class="p">(</span><span class="o">*</span><span class="n">mixes</span><span class="p">):</span>
         <span class="k">return</span> <span class="nb">sum</span><span class="p">(</span><span class="n">mixes</span><span class="p">)</span> <span class="o">/</span> <span class="nb">len</span><span class="p">(</span><span class="n">mixes</span><span class="p">)</span>
 
     <span class="nd">@staticmethod</span>
-    <span class="k">def</span><span class="w"> </span><span class="nf">static_method</span><span class="p">():</span>
+    <span class="k">def</span> <span class="nf">static_method</span><span class="p">():</span>
         <span class="k">return</span> <span class="n">Foo</span><span class="o">.</span><span class="n">averag</span><span class="p">(</span><span class="n">Foo</span><span class="o">.</span><span class="n">X</span><span class="p">,</span> <span class="n">Foo</span><span class="o">.</span><span class="n">Y</span><span class="p">)</span>
 
     <span class="nd">@classmethod</span>
-    <span class="k">def</span><span class="w"> </span><span class="nf">class_method</span><span class="p">(</span><span class="bp">cls</span><span class="p">):</span>
+    <span class="k">def</span> <span class="nf">class_method</span><span class="p">(</span><span class="bp">cls</span><span class="p">):</span>
         <span class="k">return</span> <span class="bp">cls</span><span class="o">.</span><span class="n">averag</span><span class="p">(</span><span class="bp">cls</span><span class="o">.</span><span class="n">X</span><span class="p">,</span> <span class="bp">cls</span><span class="o">.</span><span class="n">Y</span><span class="p">)</span>
 
 <span class="n">foo</span> <span class="o">=</span> <span class="n">Foo</span><span class="p">()</span>
@@ -200,29 +200,29 @@ var _hmt = _hmt || [];
 <div class="highlight"><pre><span></span><code><span class="c1"># coding:utf-8</span>
 
 
-<span class="k">class</span><span class="w"> </span><span class="nc">Foo</span><span class="p">(</span><span class="nb">object</span><span class="p">):</span>
+<span class="k">class</span> <span class="nc">Foo</span><span class="p">(</span><span class="nb">object</span><span class="p">):</span>
     <span class="n">X</span> <span class="o">=</span> <span class="mi">1</span>
     <span class="n">Y</span> <span class="o">=</span> <span class="mi">2</span>
 
     <span class="nd">@staticmethod</span>
-    <span class="k">def</span><span class="w"> </span><span class="nf">averag</span><span class="p">(</span><span class="o">*</span><span class="n">mixes</span><span class="p">):</span>
+    <span class="k">def</span> <span class="nf">averag</span><span class="p">(</span><span class="o">*</span><span class="n">mixes</span><span class="p">):</span>
         <span class="k">return</span> <span class="nb">sum</span><span class="p">(</span><span class="n">mixes</span><span class="p">)</span> <span class="o">/</span> <span class="nb">len</span><span class="p">(</span><span class="n">mixes</span><span class="p">)</span>
 
     <span class="nd">@staticmethod</span>
-    <span class="k">def</span><span class="w"> </span><span class="nf">static_method</span><span class="p">():</span>
+    <span class="k">def</span> <span class="nf">static_method</span><span class="p">():</span>
         <span class="k">return</span> <span class="n">Foo</span><span class="o">.</span><span class="n">averag</span><span class="p">(</span><span class="n">Foo</span><span class="o">.</span><span class="n">X</span><span class="p">,</span> <span class="n">Foo</span><span class="o">.</span><span class="n">Y</span><span class="p">)</span>
 
     <span class="nd">@classmethod</span>
-    <span class="k">def</span><span class="w"> </span><span class="nf">class_method</span><span class="p">(</span><span class="bp">cls</span><span class="p">):</span>
+    <span class="k">def</span> <span class="nf">class_method</span><span class="p">(</span><span class="bp">cls</span><span class="p">):</span>
         <span class="k">return</span> <span class="bp">cls</span><span class="o">.</span><span class="n">averag</span><span class="p">(</span><span class="bp">cls</span><span class="o">.</span><span class="n">X</span><span class="p">,</span> <span class="bp">cls</span><span class="o">.</span><span class="n">Y</span><span class="p">)</span>
 
 
-<span class="k">class</span><span class="w"> </span><span class="nc">Son</span><span class="p">(</span><span class="n">Foo</span><span class="p">):</span>
+<span class="k">class</span> <span class="nc">Son</span><span class="p">(</span><span class="n">Foo</span><span class="p">):</span>
     <span class="n">X</span> <span class="o">=</span> <span class="mi">3</span>
     <span class="n">Y</span> <span class="o">=</span> <span class="mi">5</span>
 
     <span class="nd">@staticmethod</span>
-    <span class="k">def</span><span class="w"> </span><span class="nf">averag</span><span class="p">(</span><span class="o">*</span><span class="n">mixes</span><span class="p">):</span>
+    <span class="k">def</span> <span class="nf">averag</span><span class="p">(</span><span class="o">*</span><span class="n">mixes</span><span class="p">):</span>
         <span class="k">return</span> <span class="nb">sum</span><span class="p">(</span><span class="n">mixes</span><span class="p">)</span> <span class="o">/</span> <span class="mi">3</span>
 
 <span class="n">p</span> <span class="o">=</span> <span class="n">Son</span><span class="p">()</span>
@@ -250,16 +250,16 @@ var _hmt = _hmt || [];
 <p>调用时，无需括号</p>
 </li>
 </ul>
-<div class="highlight"><pre><span></span><code><span class="k">class</span><span class="w"> </span><span class="nc">fathclass</span><span class="p">:</span>
+<div class="highlight"><pre><span></span><code><span class="k">class</span> <span class="nc">fathclass</span><span class="p">:</span>
     <span class="n">name</span> <span class="o">=</span> <span class="s1">'njcx'</span>
-    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span><span class="n">age</span><span class="p">):</span>
+    <span class="k">def</span> <span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span><span class="n">age</span><span class="p">):</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">age</span><span class="o">=</span><span class="n">age</span>
 
-    <span class="k">def</span><span class="w"> </span><span class="nf">getName</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+    <span class="k">def</span> <span class="nf">getName</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
         <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">age</span>
 
     <span class="nd">@property</span>
-    <span class="k">def</span><span class="w"> </span><span class="nf">grade</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+    <span class="k">def</span> <span class="nf">grade</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
         <span class="k">return</span> <span class="s1">'six'</span>
 
 <span class="n">son</span> <span class="o">=</span> <span class="n">fathclass</span><span class="p">(</span><span class="mi">16</span><span class="p">)</span>
@@ -280,20 +280,20 @@ var _hmt = _hmt || [];
 <ul>
 <li>经典类</li>
 </ul>
-<div class="highlight"><pre><span></span><code><span class="k">class</span><span class="w"> </span><span class="nc">fathclass</span><span class="p">:</span>
+<div class="highlight"><pre><span></span><code><span class="k">class</span> <span class="nc">fathclass</span><span class="p">:</span>
     <span class="n">name</span> <span class="o">=</span> <span class="s1">'njcx'</span>
-    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span><span class="n">age</span><span class="p">):</span>
+    <span class="k">def</span> <span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span><span class="n">age</span><span class="p">):</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">age</span><span class="o">=</span><span class="n">age</span>
 
-    <span class="k">def</span><span class="w"> </span><span class="nf">getName</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+    <span class="k">def</span> <span class="nf">getName</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
         <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">age</span>
 
-    <span class="k">def</span><span class="w"> </span><span class="nf">age</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+    <span class="k">def</span> <span class="nf">age</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
         <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">age</span>
 
 
     <span class="nd">@property</span>
-    <span class="k">def</span><span class="w"> </span><span class="nf">grade</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+    <span class="k">def</span> <span class="nf">grade</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
         <span class="k">return</span> <span class="s1">'six'</span>
     <span class="c1"># 装饰器</span>
     <span class="n">aGe</span> <span class="o">=</span> <span class="nb">property</span><span class="p">(</span><span class="n">age</span><span class="p">)</span>
@@ -307,26 +307,26 @@ var _hmt = _hmt || [];
 <ul>
 <li>新式类</li>
 </ul>
-<div class="highlight"><pre><span></span><code><span class="k">class</span><span class="w"> </span><span class="nc">fathclass</span><span class="p">(</span><span class="nb">object</span><span class="p">):</span>
+<div class="highlight"><pre><span></span><code><span class="k">class</span> <span class="nc">fathclass</span><span class="p">(</span><span class="nb">object</span><span class="p">):</span>
     <span class="n">name</span> <span class="o">=</span> <span class="s1">'njcx'</span>
-    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span><span class="n">age</span><span class="p">):</span>
+    <span class="k">def</span> <span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span><span class="n">age</span><span class="p">):</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">age</span><span class="o">=</span><span class="n">age</span>
 
-    <span class="k">def</span><span class="w"> </span><span class="nf">getName</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+    <span class="k">def</span> <span class="nf">getName</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
         <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">age</span>
 
-    <span class="k">def</span><span class="w"> </span><span class="nf">age</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+    <span class="k">def</span> <span class="nf">age</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
         <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">age</span>
 
     <span class="nd">@property</span>
-    <span class="k">def</span><span class="w"> </span><span class="nf">grade</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+    <span class="k">def</span> <span class="nf">grade</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
         <span class="k">return</span> <span class="s1">'six'</span>
     <span class="nd">@grade</span><span class="o">.</span><span class="n">setter</span>    
-    <span class="k">def</span><span class="w"> </span><span class="nf">grade</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span><span class="n">ge</span><span class="p">):</span>
+    <span class="k">def</span> <span class="nf">grade</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span><span class="n">ge</span><span class="p">):</span>
         <span class="nb">print</span> <span class="s1">'@price.setter'</span><span class="o">+</span><span class="n">ge</span>
 
     <span class="nd">@grade</span><span class="o">.</span><span class="n">deleter</span>    
-    <span class="k">def</span><span class="w"> </span><span class="nf">grade</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+    <span class="k">def</span> <span class="nf">grade</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
         <span class="nb">print</span> <span class="s1">'@price.setter'</span>
 
     <span class="c1"># 装饰器</span>
@@ -354,15 +354,15 @@ var _hmt = _hmt || [];
 <p>第四个参数是字符串，调用 对象.属性.<strong>doc</strong> ，此参数是该属性的描述信息</p>
 </li>
 </ul>
-<div class="highlight"><pre><span></span><code><span class="k">class</span><span class="w"> </span><span class="nc">Foo</span><span class="p">:</span>
+<div class="highlight"><pre><span></span><code><span class="k">class</span> <span class="nc">Foo</span><span class="p">:</span>
 
-    <span class="k">def</span><span class="w"> </span><span class="nf">get_bar</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+    <span class="k">def</span> <span class="nf">get_bar</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
         <span class="k">return</span> <span class="s1">'njcx'</span>
 
-    <span class="k">def</span><span class="w"> </span><span class="nf">set_bar</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">value</span><span class="p">):</span> 
+    <span class="k">def</span> <span class="nf">set_bar</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">value</span><span class="p">):</span> 
         <span class="k">return</span> <span class="s1">'set value'</span> <span class="o">+</span> <span class="n">value</span>
 
-    <span class="k">def</span><span class="w"> </span><span class="nf">del_bar</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+    <span class="k">def</span> <span class="nf">del_bar</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
         <span class="k">return</span> <span class="s1">'njcx'</span>
 
     <span class="n">BAR</span> <span class="o">=</span> <span class="nb">property</span><span class="p">(</span><span class="n">get_bar</span><span class="p">,</span> <span class="n">set_bar</span><span class="p">,</span> <span class="n">del_bar</span><span class="p">,</span> <span class="s1">'description...'</span><span class="p">)</span>
