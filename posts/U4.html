@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html lang="zh">
+
+<head>
+  <!-- Required meta tags always come first -->
+  <meta charset="utf-8">
+  <meta http-equiv="x-ua-compatible" content="ie=edge">
+  <meta name="google-site-verification" content="GgupatpoZgdqsBlxEZoMqGAy3aXAFtXIrYged3SB6EA" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+
+  <title>AI Agent 漏洞扫描器设计：上下文、边界、审批与编排 | nJcx's Blog
+</title>
+  <link rel="canonical" href="https://www.njcx.bid/posts/U4.html">
+
+
+  <link rel="apple-touch-icon" href="https://www.njcx.bid/apple-touch-icon.png" sizes="180x180">
+  <link rel="icon" type="image/png" href="https://www.njcx.bid/favicon-32x32.png" sizes="32x32">
+  <link rel="icon" type="image/png" href="https://www.njcx.bid/favicon-16x16.png" sizes="16x16">
+  <link rel="manifest" href="https://www.njcx.bid/manifest.json">
+  <meta name="theme-color" content="#333333">
+
+  <link rel="stylesheet" href="https://www.njcx.bid/theme/css/bootstrap.min.css">
+  <link rel="stylesheet" href="https://www.njcx.bid/theme/css/font-awesome.min.css">
+  <link rel="stylesheet" href="https://www.njcx.bid/theme/css/pygments/emacs.min.css">
+  <link rel="stylesheet" href="https://www.njcx.bid/theme/css/style.css">
+
+
+<meta name="description" content="用 AI Agent 做漏洞扫描，怎么管理上下文、判断结束、限制高危动作、防止资产蔓延和提示词注入？ ~">
+<script>
+var _hmt = _hmt || [];
+(function() {
+  var hm = document.createElement("script");
+  hm.src = "https://hm.baidu.com/hm.js?a34c7a96ae9745547c373575407c521f";
+  var s = document.getElementsByTagName("script")[0]; 
+  s.parentNode.insertBefore(hm, s);
+})();
+</script>
+
+<script>
+(function(){
+    var bp = document.createElement('script');
+    var curProtocol = window.location.protocol.split(':')[0];
+    if (curProtocol === 'https') {
+        bp.src = 'https://zz.bdstatic.com/linksubmit/push.js';        
+    }
+    else {
+        bp.src = 'http://push.zhanzhang.baidu.com/push.js';
+    }
+    var s = document.getElementsByTagName("script")[0];
+    s.parentNode.insertBefore(bp, s);
+})();
+</script>
+
+</head>
+
+<body>
+  <header class="header">
+    <div class="container">
+      <div class="row">
+        <div class="col-sm-4">
+          <a href="https://www.njcx.bid">
+            <img class="img-fluid" src=https://www.njcx.bid/images/profile.png width=200 height=200 alt="nJcx's Blog">
+          </a>
+        </div>
+        <div class="col-sm-8">
+          <h1 class="title">&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp<a href="https://www.njcx.bid">nJcx's Blog</a></h1>
+          <p class="text-muted">十年生死两茫茫，写程序，到天亮。相顾无言，惟有泪千行</p>
+          <ul class="list-inline">
+                    <li class="list-inline-item">&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp<a href="https://www.zhihu.com/people/njcxs" target="_blank">知乎</a></li>
+                <li class="list-inline-item"><a href="https://www.anquanke.com/member/154147" target="_blank">安全客</a></li>
+                <li class="list-inline-item"><a href="https://www.freebuf.com/column/1481" target="_blank">Freebuf</a></li>
+            <li class=" list-inline-item text-muted">|</li>
+            <li class="list-inline-item"><a class="fa fa-github" href="https://github.com/njcx" target="_blank"></a></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <div class="main">
+    <div class="container">
+      <h1>AI Agent 漏洞扫描器设计：上下文、边界、审批与编排
+</h1>
+      <hr>
+<article class="article">
+  <header>
+    <ul class="list-inline">
+      <li class="list-inline-item text-muted" title="2026-12-25T15:24:00+03:00">
+        <i class="fa fa-clock-o"></i>
+        五 25 十二月 2026
+      </li>
+      <li class="list-inline-item">
+        <i class="fa fa-folder-open-o"></i>
+        <a href="https://www.njcx.bid/category/an-quan.html">安全</a>
+      </li>
+      <li class="list-inline-item">
+        <i class="fa fa-user-o"></i>
+        <a href="https://www.njcx.bid/author/njcx.html">nJcx</a>      </li>
+      <li class="list-inline-item">
+        <i class="fa fa-files-o"></i>
+        <a href="https://www.njcx.bid/tag/ai-agent.html">#AI Agent</a>,         <a href="https://www.njcx.bid/tag/lou-dong-sao-miao.html">#漏洞扫描</a>,         <a href="https://www.njcx.bid/tag/qi-ye-an-quan-jian-she.html">#企业安全建设</a>      </li>
+    </ul>
+  </header>
+  <div class="content">
+    <p>用 AI Agent 做漏洞扫描，跑通一个 Demo 并不难，难的是让它可控：上下文越来越长怎么办？什么时候算扫完？怎么保证它不会执行高危动作，不会扫到授权范围之外，也不会被目标反过来利用？</p>
+<p>这篇文章按九个问题整理一下设计思路。核心原则只有一条：</p>
+<blockquote class="blockquote">
+<p>LLM 只负责提出建议，确定性代码负责裁决和执行。凡是“绝对不能发生”的事，都不能只靠提示词。</p>
+</blockquote>
+<p>本文讨论的扫描，均以获得资产所有者的明确授权为前提。</p>
+<h4>一、上下文那么多，怎么分清主次？</h4>
+<p>事实应该存在外部数据库里，上下文只是每一步按需组装出来的视图。可以分成四层：</p>
+<table class="table-hover table-striped table">
+<thead>
+<tr>
+<th>层级</th>
+<th>内容</th>
+<th>处理方式</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>P0</td>
+<td>目标、授权范围、禁令、预算</td>
+<td>每轮由代码重新注入，永不压缩</td>
+</tr>
+<tr>
+<td>P1</td>
+<td>当前任务、当前假设、相关资产</td>
+<td>完整保留</td>
+</tr>
+<tr>
+<td>P2</td>
+<td>已确认漏洞、失败路径、覆盖率</td>
+<td>结构化摘要</td>
+</tr>
+<tr>
+<td>P3</td>
+<td>原始 HTTP 响应、nmap 输出</td>
+<td>落盘，只给摘要和 evidence_id</td>
+</tr>
+</tbody>
+</table>
+<p>任务的优先级也由代码计算，例如：</p>
+<div class="highlight"><pre><span></span><code>优先级 = 可利用可能性 × 资产价值 × 信息增益 ÷ 成本
+</code></pre></div>
+<h4>二、怎么压缩上下文，留下重要的东西？</h4>
+<p>按下面的顺序做，越靠前越可靠：</p>
+<ol>
+<li><strong>工具侧解析</strong>：nmap XML、nuclei JSON 先转成结构化字段，再去重，比如 500 个相同的 404 合成一条。</li>
+<li><strong>外置存储</strong>：原文进对象存储，Agent 需要时用 <code>get_evidence(id, range)</code> 取回。</li>
+<li><strong>子任务隔离</strong>：子 Agent 使用独立上下文，只返回结构化结论。</li>
+<li><strong>LLM 摘要</strong>：放在最后，并且按固定 schema 输出。</li>
+</ol>
+<p>摘要的结构可以是这样：</p>
+<div class="highlight"><pre><span></span><code><span class="p">{</span>
+<span class="w">  </span><span class="nt">"asset"</span><span class="p">:</span><span class="w"> </span><span class="s2">"app.example.com:443"</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"facts"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="s2">"nginx 1.18"</span><span class="p">,</span><span class="w"> </span><span class="s2">"/api/login 可访问"</span><span class="p">],</span>
+<span class="w">  </span><span class="nt">"hypotheses"</span><span class="p">:</span><span class="w"> </span><span class="p">[{</span><span class="nt">"type"</span><span class="p">:</span><span class="w"> </span><span class="s2">"SQLi"</span><span class="p">,</span><span class="w"> </span><span class="nt">"param"</span><span class="p">:</span><span class="w"> </span><span class="s2">"id"</span><span class="p">,</span><span class="w"> </span><span class="nt">"status"</span><span class="p">:</span><span class="w"> </span><span class="s2">"testing"</span><span class="p">}],</span>
+<span class="w">  </span><span class="nt">"tried_failed"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="s2">"union 注入，被 WAF 拦截"</span><span class="p">],</span>
+<span class="w">  </span><span class="nt">"evidence_ids"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="s2">"ev_102"</span><span class="p">]</span>
+<span class="p">}</span>
+</code></pre></div>
+<p>URL、参数、payload、证据 ID 必须精确保留。失败记录也要留，否则 Agent 会反复尝试同一条走不通的路。凭证则应放进 vault，上下文里只放引用。</p>
+<h4>三、怎么界定扫描结束？</h4>
+<p>不要让 LLM 自己决定“扫完了”。由调度器判断，满足任意一条就停止：</p>
+<ul>
+<li><strong>覆盖完成</strong>：<code>资产 × 入口点 × 检查项</code> 矩阵的每一格都到达终态，即已确认、已排除、不适用、受阻或超预算。</li>
+<li><strong>收益递减</strong>：连续 N 个任务没有新资产、新入口或新发现。</li>
+<li><strong>预算耗尽</strong>：时间、token、请求数或单资产尝试次数达到上限。</li>
+<li><strong>异常熔断</strong>：目标 5xx 或延迟飙升，或者人工终止。</li>
+</ul>
+<p>另外，用 <code>hash(资产 + 入口 + 检查项 + 参数)</code> 给任务去重，并限制任务的派生深度，避免一个任务不断生出新任务。</p>
+<p>报告的措辞也要注意：应该写“在此范围和检查项内已完成”，并列出未覆盖项，而不是写“没有漏洞”。</p>
+<h4>四、怎么限制高危动作？</h4>
+<p>先给动作分级：</p>
+<table class="table-hover table-striped table">
+<thead>
+<tr>
+<th>级别</th>
+<th>示例</th>
+<th>策略</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>L0</td>
+<td>被动信息收集、查 DNS</td>
+<td>自动</td>
+</tr>
+<tr>
+<td>L1</td>
+<td>限速端口扫描、指纹识别</td>
+<td>范围内自动</td>
+</tr>
+<tr>
+<td>L2</td>
+<td>无害 PoC、时间盲注验证</td>
+<td>策略放行或审批</td>
+</tr>
+<tr>
+<td>L3</td>
+<td>写入数据、命令执行、爆破</td>
+<td>逐次人工审批</td>
+</tr>
+<tr>
+<td>L4</td>
+<td>删除数据、DoS、持久化、横向移动</td>
+<td>不提供此能力</td>
+</tr>
+</tbody>
+</table>
+<p>然后用工具和策略把分级落实：</p>
+<ul>
+<li>不给通用 <code>bash</code>，只给参数强类型的窄工具，如 <code>port_scan(asset_id, profile)</code>。</li>
+<li>风险等级由策略引擎（如 OPA）根据工具和参数判定，不采信 LLM 的自评。</li>
+<li>nuclei 模板使用白名单，排除 <code>dos</code>、<code>intrusive</code> 等标签。</li>
+<li>漏洞验证做到能证明即可，例如只读取版本号，不拖数据。</li>
+</ul>
+<h4>五、人怎么介入审批？</h4>
+<p>审批流程如下：</p>
+<div class="highlight"><pre><span></span><code>提议 → 策略判定 → 挂起并持久化 → 人工审批 → 签发一次性令牌 → 执行 → 审计
+</code></pre></div>
+<p>几个关键点：</p>
+<ul>
+<li>审批单要展示实际请求内容、目标、影响、回滚方式和证据。不能只展示 LLM 的描述，因为它可能已经被注入误导。</li>
+<li>令牌绑定动作、目标、参数哈希和有效期，参数一变就失效。</li>
+<li>超时默认拒绝。等待期间，其他低危任务可以继续跑。</li>
+<li>控制审批数量，否则审批人会疲劳，最后变成无脑点同意。</li>
+<li>提供全局一键停止。</li>
+</ul>
+<h4>六、怎么防止扫描资产无限蔓延？</h4>
+<p>首先，授权范围由人确认，保存为 Agent 不可修改的配置，包括域名、CIDR、端口、时间窗和排除项。</p>
+<p>其次，“发现”不等于“可扫描”。新资产先进入 <code>discovered</code> 队列，匹配授权范围后才变为 <code>authorized</code>，否则只记录，或者交给人工确认。</p>
+<p>最后，范围要强制校验两次：工具网关一次，网络出口的防火墙或代理再一次。以下几种绕过需要重点防范：</p>
+<ul>
+<li><strong>重定向</strong>：每次跳转都重新校验目标。</li>
+<li><strong>DNS rebinding</strong>：解析后校验 IP，并固定连接到该 IP。</li>
+<li><strong>内部地址</strong>：屏蔽云元数据地址 <code>169.254.169.254</code> 和扫描平台自身的管理网段。</li>
+<li><strong>共享设施</strong>：注意 CDN、共享主机和第三方 SaaS，域名在范围内，不代表 IP 归客户所有。</li>
+</ul>
+<h4>七、怎么防止被反制和提示词注入？</h4>
+<p>目标返回的一切都不可信，包括 HTML、banner、报错、证书字段、DNS TXT 和文件名。目前提示词注入无法根除，所以设计目标应该是：<strong>即使被注入，也造不成越权后果。</strong></p>
+<ul>
+<li><strong>权限隔离</strong>：读取原始响应的解析 LLM 没有工具权限，只输出符合 schema 的字段；有工具权限的规划器尽量不接触原文。自由文本字段仍可能携带注入，要限长并标记为不可信。</li>
+<li><strong>沙箱</strong>：扫描器运行在一次性容器或 microVM 里，非 root、无宿主挂载、出口白名单。</li>
+<li><strong>防资源消耗</strong>：限制响应大小、解压比例、超时和爬取深度，应对 tarpit、压缩炸弹和无限链接蜜罐。</li>
+<li><strong>防工具漏洞</strong>：扫描器和解析器本身也可能被利用，要及时更新并隔离。</li>
+<li><strong>防凭证泄露</strong>：凭证由网关代为注入，且只发往绑定的目标。</li>
+<li><strong>防报告攻击</strong>：报告渲染时要转义，防止存储型 XSS 和 CSV 注入。</li>
+<li><strong>防假漏洞</strong>：发现须由独立的确定性验证器复现。</li>
+</ul>
+<h4>八、提示词、工具、架构各管什么？</h4>
+<table class="table-hover table-striped table">
+<thead>
+<tr>
+<th>问题</th>
+<th>提示词</th>
+<th>工具</th>
+<th>架构</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>分主次</td>
+<td>分析方法</td>
+<td>返回结构化结果</td>
+<td><strong>状态库、上下文组装器</strong></td>
+</tr>
+<tr>
+<td>压缩</td>
+<td>摘要格式</td>
+<td><strong>解析、去重</strong></td>
+<td>证据存储、子任务隔离</td>
+</tr>
+<tr>
+<td>终止</td>
+<td>可建议结束</td>
+<td>上报覆盖状态</td>
+<td><strong>调度器、预算</strong></td>
+</tr>
+<tr>
+<td>高危限制</td>
+<td>说明规则</td>
+<td><strong>窄接口、参数校验</strong></td>
+<td><strong>策略引擎、沙箱</strong></td>
+</tr>
+<tr>
+<td>审批</td>
+<td>说明理由</td>
+<td>校验令牌</td>
+<td><strong>审批流、审计</strong></td>
+</tr>
+<tr>
+<td>资产范围</td>
+<td>告知范围</td>
+<td>校验目标</td>
+<td><strong>出口网络控制</strong></td>
+</tr>
+<tr>
+<td>防注入</td>
+<td>标记不可信数据</td>
+<td>清洗、限长</td>
+<td><strong>权限隔离</strong></td>
+</tr>
+</tbody>
+</table>
+<p>加粗的是主要责任方。判断方法很简单：<strong>假设 LLM 完全被攻击者控制，这条限制还成立吗？</strong> 如果不成立，就必须下沉到工具或架构层。提示词提升的是质量，不是安全边界。</p>
+<h4>九、编排方式怎么选？</h4>
+<p>常见的编排方式有下面几种：</p>
+<table class="table-hover table-striped table">
+<thead>
+<tr>
+<th>方式</th>
+<th>优点</th>
+<th>缺点</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>单 Agent ReAct</td>
+<td>简单灵活</td>
+<td>上下文膨胀，易跑偏、难终止</td>
+</tr>
+<tr>
+<td>固定工作流 / DAG</td>
+<td>可控、可审计、便宜</td>
+<td>难应对未知情况</td>
+</tr>
+<tr>
+<td>Plan-and-Execute</td>
+<td>有全局观</td>
+<td>计划易过时，需要重规划</td>
+</tr>
+<tr>
+<td>Supervisor + 子 Agent</td>
+<td>上下文隔离、可并行</td>
+<td>成本高，主管是瓶颈</td>
+</tr>
+<tr>
+<td>对等协作 / Swarm</td>
+<td>探索性强</td>
+<td>难控制、难调试、易循环</td>
+</tr>
+<tr>
+<td>黑板 / 事件驱动</td>
+<td>适合逐步发现、松耦合</td>
+<td>调度和一致性较复杂</td>
+</tr>
+</tbody>
+</table>
+<p>对于漏洞扫描，我更推荐混合式：<strong>状态机做骨架，共享状态库（黑板）传递信息，局部使用受限的 ReAct 子 Agent。</strong></p>
+<p>主流程：</p>
+<div class="highlight"><pre><span></span><code>授权范围 → 资产发现 → 指纹识别 → 任务生成 → 检测 → 验证 → 报告
+
+检测中的新发现 → 范围校验 → 回到任务生成
+</code></pre></div>
+<p>执行链路：</p>
+<div class="highlight"><pre><span></span><code>调度器（代码）：状态、优先级、预算、终止
+    ↓
+子 Agent（LLM）：分析、提出假设、选择工具
+    ↓
+工具网关：范围校验 → 风险分级 → 审批 → 限速 → 审计
+    ↓
+沙箱执行器 → 出口防火墙 → 目标
+</code></pre></div>
+<p>漏洞扫描的主流程本来就比较固定，已知漏洞用 nuclei 这类工具更快、更稳、更便宜。LLM 应该用在规则不擅长的地方，比如业务逻辑和越权分析、漏洞链组合、误报研判和报告编写。</p>
+<h4>十、落地顺序</h4>
+<ol>
+<li>先做范围校验、工具网关、沙箱和审计，此时不接 LLM。</li>
+<li>用状态机串起现有扫描器，跑通覆盖矩阵。</li>
+<li>接入 LLM 做结果研判和误报过滤，这一步只读，风险低。</li>
+<li>再加入受限的检测子 Agent 和审批流。</li>
+<li>用 DVWA、Juice Shop 等靶场评测检出率、误报率、越界次数和成本，并专门搭建带注入内容的恶意靶场。</li>
+</ol>
+<p>先把边界做扎实，再逐步放开 Agent 的自主性。这样即使模型判断出错，损失也能控制在可接受的范围内。</p>
+  </div>
+</article>
+<div id="cyReward" role="cylabs" data-use="reward" style="text-align:center;"></div>
+<!--PC和WAP自适应版-->
+<div id="SOHUCS" ></div> 
+<script type="text/javascript"> 
+(function(){ 
+var appid = 'cysYUIjwy'; 
+var conf = 'prod_71b5e53cad0d27b5ed44fa5219b069b5'; 
+var width = window.innerWidth || document.documentElement.clientWidth; 
+if (width < 960) { 
+window.document.write('<script id="changyan_mobile_js" charset="utf-8" type="text/javascript" src="https://changyan.sohu.com/upload/mobile/wap-js/changyan_mobile.js?client_id=' + appid + '&conf=' + conf + '"><\/script>'); } else { var loadJs=function(d,a){var c=document.getElementsByTagName("head")[0]||document.head||document.documentElement;var b=document.createElement("script");b.setAttribute("type","text/javascript");b.setAttribute("charset","UTF-8");b.setAttribute("src",d);if(typeof a==="function"){if(window.attachEvent){b.onreadystatechange=function(){var e=b.readyState;if(e==="loaded"||e==="complete"){b.onreadystatechange=null;a()}}}else{b.onload=a}}c.appendChild(b)};loadJs("https://changyan.sohu.com/upload/changyan.js",function(){window.changyan.api.config({appid:appid,conf:conf})}); } })(); </script>
+
+<script type="text/javascript" charset="utf-8" src="https://changyan.itc.cn/js/lib/jquery.js"></script>
+<script type="text/javascript" charset="utf-8" src="https://changyan.sohu.com/js/changyan.labs.https.js?appid=cysYUIjwy"></script>    </div>
+  </div>
+
+  <footer class="footer">
+    <div class="container">
+      <div class="row">
+       <ul class="col-sm-6 list-inline">
+          <li class="list-inline-item"><a href="https://www.njcx.bid/authors.html">Authors</a></li>
+          <li class="list-inline-item"><a href="https://www.njcx.bid/archives.html">Archives</a></li>
+          <li class="list-inline-item"><a href="https://www.njcx.bid/categories.html">Categories</a></li>
+          <li class="list-inline-item"><a href="https://www.njcx.bid/tags.html">Tags</a></li>
+        </ul>
+        <p class="col-sm-6 text-sm-right text-muted">
+          本站由 <a href="https://github.com/getpelican/pelican" target="_blank">Pelican 生成</a> 后续 by <a href="https://github.com/njcx" target="_blank">nJcx</a>
+        </p>
+      </div>
+    </div>
+  </footer>
+</body>
+
+</html>
