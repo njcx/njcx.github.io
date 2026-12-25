@@ -25,7 +25,7 @@
   <link rel="stylesheet" href="https://www.njcx.bid/theme/css/style.css">
 
 
-<meta name="description" content="用 AI Agent 做漏洞扫描，怎么管理上下文、判断结束、限制高危动作、防止资产蔓延和提示词注入？ ~">
+<meta name="description" content="AI Agent 漏洞扫描器设计：上下文、边界、审批与编排 ~">
 <script>
 var _hmt = _hmt || [];
 (function() {
@@ -110,7 +110,7 @@ var _hmt = _hmt || [];
 <p>本文讨论的扫描，均以获得资产所有者的明确授权为前提。</p>
 <h4>一、上下文那么多，怎么分清主次？</h4>
 <p>事实应该存在外部数据库里，上下文只是每一步按需组装出来的视图。可以分成四层：</p>
-<table class="table-hover table-striped table">
+<table class="table table-hover table-striped">
 <thead>
 <tr>
 <th>层级</th>
@@ -174,7 +174,7 @@ var _hmt = _hmt || [];
 <p>报告的措辞也要注意：应该写“在此范围和检查项内已完成”，并列出未覆盖项，而不是写“没有漏洞”。</p>
 <h4>四、怎么限制高危动作？</h4>
 <p>先给动作分级：</p>
-<table class="table-hover table-striped table">
+<table class="table table-hover table-striped">
 <thead>
 <tr>
 <th>级别</th>
@@ -251,7 +251,7 @@ var _hmt = _hmt || [];
 <li><strong>防假漏洞</strong>：发现须由独立的确定性验证器复现。</li>
 </ul>
 <h4>八、提示词、工具、架构各管什么？</h4>
-<table class="table-hover table-striped table">
+<table class="table table-hover table-striped">
 <thead>
 <tr>
 <th>问题</th>
@@ -308,7 +308,7 @@ var _hmt = _hmt || [];
 <p>加粗的是主要责任方。判断方法很简单：<strong>假设 LLM 完全被攻击者控制，这条限制还成立吗？</strong> 如果不成立，就必须下沉到工具或架构层。提示词提升的是质量，不是安全边界。</p>
 <h4>九、编排方式怎么选？</h4>
 <p>常见的编排方式有下面几种：</p>
-<table class="table-hover table-striped table">
+<table class="table table-hover table-striped">
 <thead>
 <tr>
 <th>方式</th>
